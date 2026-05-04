@@ -1,0 +1,19 @@
+version: '3.8'
+services:
+  postgres-db:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: techstoreBd
+      POSTGRES_USER: root
+      POSTGRES_PASSWORD: 123456
+    ports:
+      - "5432:5432"
+
+  productosBd:
+    build: .
+    ports:
+      - "8080:8080"
+    depends_on:
+      - postgres-db
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres-db:5432/techstoreBd
