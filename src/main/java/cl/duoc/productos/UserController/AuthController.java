@@ -10,10 +10,7 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -43,5 +40,10 @@ public class AuthController {
         } catch (BadCredentialsException ex) {
             return ResponseEntity.status(401).build();
         }
+    }
+    @GetMapping("/validate")
+    public ResponseEntity<Void> validateToken() {
+        // Si Spring Security deja llegar aquí, es porque el token es válido
+        return ResponseEntity.ok().build();
     }
 }

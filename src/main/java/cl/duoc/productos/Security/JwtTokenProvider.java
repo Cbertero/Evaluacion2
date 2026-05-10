@@ -21,6 +21,11 @@ public class JwtTokenProvider {
     @Value("${app.jwt.expiration}")
     private long expiration;
 
+    private Key getSigningKey() {
+        byte[] keyBytes = secret.getBytes(StandardCharsets.UTF_8);
+        return Keys.hmacShaKeyFor(keyBytes);
+    }
+
     public String generateToken(Authentication auth) {
         String roles = auth.getAuthorities().stream()
                 .map(GrantedAuthority::getAuthority)
@@ -31,7 +36,7 @@ public class JwtTokenProvider {
                 .claim("roles", roles)
                 .setIssuedAt(new Date())
                 .setExpiration(new Date(System.currentTimeMillis() + expiration))
-                .signWith(getKey(), SignatureAlgorithm.HS256)
+                .signWith(getSigningKey(), SignatureAlgorithm.HS256)
                 .compact();
     }
 
@@ -39,28 +44,24 @@ public class JwtTokenProvider {
         return parseClaims(token).getSubject();
     }
 
-
     public boolean validateToken(String token) {
         try {
             parseClaims(token);
             return true;
-        } catch (ExpiredJwtException e) {
-            throw new RuntimeException("Token expirado", e);
         } catch (JwtException | IllegalArgumentException e) {
-            throw new RuntimeException("Token inválido", e);
+            return false;
         }
     }
 
-
     private Claims parseClaims(String token) {
         return Jwts.parserBuilder()
-                .setSigningKey(getKey())
+                .setSigningKey(getSigningKey())
                 .build()
                 .parseClaimsJws(token)
                 .getBody();
     }
 
-    private Key getKey() {
-        return Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
+    public String getRolesFromToken(String token) {
+        return parseClaims(token).get("roles", String.class);
     }
 }
