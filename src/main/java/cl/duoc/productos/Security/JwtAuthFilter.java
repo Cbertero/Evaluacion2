@@ -41,23 +41,22 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             if (jwtTokenProvider.validateToken(jwt)) {
                 String username = jwtTokenProvider.getUsername(jwt);
 
-                // Extraemos el String de roles: "ROLE_ADMIN,FACTOR_PASSWORD"
                 String rolesString = jwtTokenProvider.getRolesFromToken(jwt);
 
-                // IMPORTANTE: Convertimos a lista de authorities
+
                 List<SimpleGrantedAuthority> authorities = Arrays.stream(rolesString.split(","))
                         .map(String::trim)
                         .map(SimpleGrantedAuthority::new)
                         .collect(Collectors.toList());
 
-                // Creamos la autenticación inyectando las authorities
+
                 UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
                         username, null, authorities);
 
                 authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                 SecurityContextHolder.getContext().setAuthentication(authToken);
 
-                // ESTO APARECERÁ EN TU CONSOLA DE INTELLIJ/ECLIPSE
+
                 System.out.println(">>> AUTH OK - Usuario: " + username + " | Roles: " + authorities);
             }
         } catch (Exception e) {

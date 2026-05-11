@@ -43,7 +43,6 @@ public class AuthController {
     }
     @GetMapping("/validate")
     public ResponseEntity<Void> validateToken() {
-        // Si Spring Security deja llegar aquí, es porque el token es válido
         return ResponseEntity.ok().build();
     }
 }
